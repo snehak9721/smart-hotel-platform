@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Hotel Platform — API Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --teal: #2dd4bf;
+    --teal-dim: rgba(45,212,191,0.1);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.1);
+    --coral: #f87171;
+    --coral-dim: rgba(248,113,113,0.1);
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.1);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── Layout ── */
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0 0 40px;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-logo .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: var(--teal-dim);
+    color: var(--teal);
+    border: 1px solid rgba(45,212,191,0.25);
+    padding: 2px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .sidebar-logo h1 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .sidebar-logo p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+
+  .nav-group { padding: 0 12px; margin-bottom: 4px; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 12px 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-group-label::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .nav-group-label.teal::before { background: var(--teal); }
+  .nav-group-label.coral::before { background: var(--coral); }
+  .nav-group-label.purple::before { background: var(--purple); }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--muted);
+    transition: all 0.15s;
+    text-decoration: none;
+    font-family: var(--mono);
+  }
+  .nav-link:hover { background: var(--surface2); color: var(--text); }
+  .nav-link.active { background: var(--surface2); color: var(--text); }
+
+  .method-pill {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    min-width: 36px;
+    text-align: center;
+    font-family: var(--mono);
+  }
+  .get    { background: var(--green-dim);  color: var(--green); }
+  .post   { background: var(--blue-dim);   color: var(--blue); }
+  .put    { background: var(--amber-dim);  color: var(--amber); }
+  .delete { background: var(--coral-dim);  color: var(--coral); }
+
+  /* ── Main content ── */
+  .main { flex: 1; overflow-x: hidden; }
+
+  .hero {
+    background: linear-gradient(135deg, #0d0f14 0%, #111520 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 56px 64px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(45,212,191,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--teal);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-tag::before { content: '//'; opacity: 0.5; }
+
+  .hero h1 {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 span { color: var(--teal); }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 520px;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  .meta-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  .chip.highlight { border-color: rgba(45,212,191,0.3); color: var(--teal); background: var(--teal-dim); }
+
+  /* ── Content sections ── */
+  .content { padding: 48px 64px; }
+
+  .service-section { margin-bottom: 72px; }
+
+  .service-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .service-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .icon-teal   { background: var(--teal-dim);   border: 1px solid rgba(45,212,191,0.2); }
+  .icon-coral  { background: var(--coral-dim);  border: 1px solid rgba(248,113,113,0.2); }
+  .icon-purple { background: var(--purple-dim); border: 1px solid rgba(167,139,250,0.2); }
+
+  .service-meta h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .service-meta .base-url {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .service-meta .base-url .port-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1px 8px;
+    border-radius: 3px;
+    color: var(--text);
+  }
+
+  /* ── Endpoint cards ── */
+  .endpoint {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .endpoint:hover { border-color: #333a50; }
+
+  .endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .endpoint-header:hover { background: var(--surface2); }
+
+  .method-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    min-width: 52px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .endpoint-path {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .endpoint-path .path-param { color: var(--amber); }
+
+  .endpoint-summary {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: right;
+    max-width: 240px;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 10px;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .endpoint.open .chevron { transform: rotate(90deg); }
+
+  .endpoint-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 24px 20px;
+    background: var(--bg);
+  }
+  .endpoint.open .endpoint-body { display: block; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+  @media (max-width: 900px) {
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .hero, .content { padding: 32px 24px; }
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: var(--mono);
+  }
+
+  .desc-text { font-size: 13px; color: #9ca3af; line-height: 1.65; margin-bottom: 20px; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #c9d1d9;
+    margin-top: 10px;
+  }
+
+  .k  { color: #ff7b72; }   /* keyword / method */
+  .s  { color: #a5d6ff; }   /* string / url */
+  .n  { color: #ffa657; }   /* number */
+  .c  { color: #8b949e; }   /* comment */
+  .kv { color: var(--teal); } /* key */
+  .v  { color: #79c0ff; }   /* value */
+  .ok { color: var(--green); } /* 200/201 */
+  .er { color: var(--coral); } /* 4xx/5xx */
+
+  /* ── Params table ── */
+  .params-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .params-table th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+  .params-table td {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    vertical-align: top;
+  }
+  .params-table tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+  .param-name { font-family: var(--mono); color: var(--amber); }
+  .param-type { font-family: var(--mono); font-size: 11px; color: var(--blue); }
+  .param-required { font-family: var(--mono); font-size: 10px; color: var(--coral); font-weight: 600; }
+  .param-optional { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .param-desc { color: #9ca3af; font-size: 12px; }
+
+  /* ── Response badges ── */
+  .responses { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .response-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .status-code {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 38px;
+  }
+  .sc-2xx { color: var(--green); }
+  .sc-4xx { color: var(--amber); }
+  .sc-5xx { color: var(--coral); }
+  .response-desc { font-size: 12.5px; color: #9ca3af; }
+
+  /* ── Kafka section ── */
+  .kafka-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .kafka-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--amber); }
+  .kafka-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .flow-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .flow-node.producer { border-color: rgba(96,165,250,0.4); color: var(--blue); }
+  .flow-node.topic    { border-color: rgba(245,158,11,0.4);  color: var(--amber); }
+  .flow-node.consumer { border-color: rgba(167,139,250,0.4); color: var(--purple); }
+  .flow-arrow-line { color: var(--muted); font-size: 16px; }
+
+  /* ── Info box ── */
+  .info-box {
+    background: var(--teal-dim);
+    border: 1px solid rgba(45,212,191,0.2);
+    border-radius: 7px;
+    padding: 14px 18px;
+    margin-bottom: 28px;
+    font-size: 12.5px;
+    color: #99f6e4;
+    font-family: var(--mono);
+    line-height: 1.7;
+  }
+  .info-box strong { color: var(--teal); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="badge">v1.0.0</div>
+      <h1>Smart Hotel<br>Platform</h1>
+      <p>REST API Reference</p>
+    </div>
+
+    <div class="nav-group-label teal">Reservation Service</div>
+    <div class="nav-group">
+      <a class="nav-link" href="#res-add-room"><span class="method-pill post">POST</span>/rooms</a>
+      <a class="nav-link" href="#res-get-rooms"><span class="method-pill get">GET</span>/rooms</a>
+      <a class="nav-link" href="#res-create-res"><span class="method-pill post">POST</span>/reservations</a>
+      <a class="nav-link" href="#res-checkin"><span class="method-pill put">PUT</span>/reservations/:id/checkin</a>
+      <a class="nav-link" href="#res-checkout"><span class="method-pill put">PUT</span>/reservations/:id/checkout</a>
+      <a class="nav-link" href="#res-get-res"><span class="method-pill get">GET</span>/reservations</a>
+      <a class="nav-link" href="#res-health"><span class="method-pill get">GET</span>/health</a>
+    </div>
+
+    <div class="nav-group-label coral" style="margin-top:8px;">Housekeeping Service</div>
+    <div class="nav-group">
+      <a class="nav-link" href="#hk-health"><span class="method-pill get">GET</span>/health</a>
+      <a class="nav-link" href="#hk-update"><span class="method-pill post">POST</span>/housekeeping/update</a>
+      <a class="nav-link" href="#hk-queue"><span class="method-pill get">GET</span>/housekeeping/queue</a>
+    </div>
+
+    <div class="nav-group-label purple" style="margin-top:8px;">Analytics Service</div>
+    <div class="nav-group">
+      <a class="nav-link" href="#an-health"><span class="method-pill get">GET</span>/health</a>
+      <a class="nav-link" href="#an-occupancy"><span class="method-pill get">GET</span>/analytics/occupancy</a>
+      <a class="nav-link" href="#an-submit"><span class="method-pill post">POST</span>/requests</a>
+      <a class="nav-link" href="#an-pending"><span class="method-pill get">GET</span>/requests/pending</a>
+      <a class="nav-link" href="#an-resolve"><span class="method-pill put">PUT</span>/requests/:id/resolve</a>
+    </div>
+
+    <div class="nav-group-label" style="margin-top:8px; color: var(--amber);">&#9889; Kafka Events</div>
+    <div class="nav-group">
+      <a class="nav-link" href="#kafka" style="color:var(--muted)">room-status-events</a>
+    </div>
+  </nav>
+
+  <!-- ── Main ── -->
+  <div class="main">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-tag">API Documentation</div>
+      <h1>Smart Hotel <span>Platform</span></h1>
+      <p>A microservices-based hotel management system with three independent REST services communicating over Kafka. Built with Python Flask + PostgreSQL + MongoDB.</p>
+      <div class="meta-chips">
+        <div class="chip highlight">3 Services</div>
+        <div class="chip">15 Endpoints</div>
+        <div class="chip">REST / HTTP</div>
+        <div class="chip">JSON</div>
+        <div class="chip">Kafka Events</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="info-box">
+        <strong>Base URLs:</strong><br>
+        Reservation Service → <strong>http://localhost:5001</strong><br>
+        Housekeeping Service → <strong>http://localhost:5002</strong><br>
+        Analytics Service &nbsp; → <strong>http://localhost:5003</strong><br><br>
+        All requests use <strong>Content-Type: application/json</strong>. All responses return JSON.
+      </div>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!-- RESERVATION SERVICE -->
+      <!-- ═══════════════════════════════════════════ -->
+      <div class="service-section">
+        <div class="service-header">
+          <div class="service-icon icon-teal">🏨</div>
+          <div class="service-meta">
+            <h2>Reservation Service</h2>
+            <div class="base-url">
+              base url: <span class="port-tag">localhost:5001</span>
+              &nbsp;·&nbsp; database: PostgreSQL &nbsp;·&nbsp; Kafka: Producer
+            </div>
+          </div>
+        </div>
+
+        <!-- POST /rooms -->
+        <div class="endpoint" id="res-add-room">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/rooms</span>
+            <span class="endpoint-summary">Add a new room to the hotel</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Creates a new hotel room and stores it in PostgreSQL. Room starts with status <code>AVAILABLE</code> by default.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Request Body</div>
+                <table class="params-table">
+                  <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">room_number</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Unique room identifier e.g. "101"</td></tr>
+                  <tr><td class="param-name">floor</td><td class="param-type">integer</td><td class="param-required">required</td><td class="param-desc">Floor number</td></tr>
+                  <tr><td class="param-name">type</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">SINGLE | DOUBLE | SUITE</td></tr>
+                  <tr><td class="param-name">price_per_night</td><td class="param-type">float</td><td class="param-optional">optional</td><td class="param-desc">Defaults to 100.0</td></tr>
+                </table>
+                <pre><span class="c">// Example request body</span>
+{
+  <span class="kv">"room_number"</span>: <span class="s">"101"</span>,
+  <span class="kv">"floor"</span>:       <span class="n">1</span>,
+  <span class="kv">"type"</span>:        <span class="s">"DOUBLE"</span>,
+  <span class="kv">"price_per_night"</span>: <span class="n">150.0</span>
+}</pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">201</span><span class="response-desc">Room created successfully</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">400</span><span class="response-desc">Missing required fields</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">409</span><span class="response-desc">Room number already exists</span></div>
+                </div>
+                <pre><span class="c">// 201 Created</span>
+{
+  <span class="kv">"message"</span>: <span class="s">"Room added"</span>,
+  <span class="kv">"room"</span>: {
+    <span class="kv">"id"</span>:             <span class="n">1</span>,
+    <span class="kv">"room_number"</span>:   <span class="s">"101"</span>,
+    <span class="kv">"floor"</span>:         <span class="n">1</span>,
+    <span class="kv">"type"</span>:          <span class="s">"DOUBLE"</span>,
+    <span class="kv">"status"</span>:        <span class="s">"AVAILABLE"</span>,
+    <span class="kv">"price_per_night"</span>: <span class="n">150.0</span>
+  }
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /rooms -->
+        <div class="endpoint" id="res-get-rooms">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/rooms</span>
+            <span class="endpoint-summary">List all rooms (filterable)</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Returns all rooms. Optionally filter by status using a query parameter.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Query Parameters</div>
+                <table class="params-table">
+                  <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">status</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Filter by: AVAILABLE | RESERVED | OCCUPIED | DIRTY</td></tr>
+                </table>
+                <pre><span class="c">// All rooms</span>
+<span class="k">GET</span> <span class="s">/rooms</span>
+
+<span class="c">// Only available rooms</span>
+<span class="k">GET</span> <span class="s">/rooms?status=AVAILABLE</span></pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Array of rooms with count</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"rooms"</span>: [
+    {
+      <span class="kv">"id"</span>: <span class="n">1</span>,
+      <span class="kv">"room_number"</span>: <span class="s">"101"</span>,
+      <span class="kv">"floor"</span>: <span class="n">1</span>,
+      <span class="kv">"type"</span>: <span class="s">"DOUBLE"</span>,
+      <span class="kv">"status"</span>: <span class="s">"AVAILABLE"</span>,
+      <span class="kv">"price_per_night"</span>: <span class="n">150.0</span>
+    }
+  ],
+  <span class="kv">"count"</span>: <span class="n">1</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- POST /reservations -->
+        <div class="endpoint" id="res-create-res">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/reservations</span>
+            <span class="endpoint-summary">Book a room for a guest</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Creates a reservation and sets the room status to <code>RESERVED</code>. Publishes a <code>RESERVED</code> event to Kafka topic <code>room-status-events</code>.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Request Body</div>
+                <table class="params-table">
+                  <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">guest_name</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Full name of the guest</td></tr>
+                  <tr><td class="param-name">room_id</td><td class="param-type">integer</td><td class="param-required">required</td><td class="param-desc">ID of the room to book</td></tr>
+                  <tr><td class="param-name">check_in</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Date string e.g. "2025-05-01"</td></tr>
+                  <tr><td class="param-name">check_out</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Date string e.g. "2025-05-03"</td></tr>
+                </table>
+                <pre>{
+  <span class="kv">"guest_name"</span>: <span class="s">"Alice Johnson"</span>,
+  <span class="kv">"room_id"</span>:    <span class="n">1</span>,
+  <span class="kv">"check_in"</span>:   <span class="s">"2025-05-01"</span>,
+  <span class="kv">"check_out"</span>:  <span class="s">"2025-05-03"</span>
+}</pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">201</span><span class="response-desc">Reservation confirmed</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">400</span><span class="response-desc">Missing fields or room not available</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">404</span><span class="response-desc">Room not found</span></div>
+                </div>
+                <pre><span class="c">// 201 Created</span>
+{
+  <span class="kv">"message"</span>: <span class="s">"Reservation created"</span>,
+  <span class="kv">"reservation"</span>: {
+    <span class="kv">"id"</span>:         <span class="n">1</span>,
+    <span class="kv">"guest_name"</span>: <span class="s">"Alice Johnson"</span>,
+    <span class="kv">"room_id"</span>:    <span class="n">1</span>,
+    <span class="kv">"check_in"</span>:   <span class="s">"2025-05-01"</span>,
+    <span class="kv">"check_out"</span>:  <span class="s">"2025-05-03"</span>,
+    <span class="kv">"status"</span>:     <span class="s">"CONFIRMED"</span>,
+    <span class="kv">"created_at"</span>: <span class="s">"2025-04-18T10:30:00"</span>
+  }
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PUT /reservations/:id/checkin -->
+        <div class="endpoint" id="res-checkin">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge put">PUT</span>
+            <span class="endpoint-path">/reservations/<span class="path-param">{reservation_id}</span>/checkin</span>
+            <span class="endpoint-summary">Check a guest in</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Updates reservation status to <code>CHECKED_IN</code> and room status to <code>OCCUPIED</code>. Publishes an <code>OCCUPIED</code> event to Kafka.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Path Parameters</div>
+                <table class="params-table">
+                  <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">reservation_id</td><td class="param-type">integer</td><td class="param-required">required</td><td class="param-desc">ID of the reservation</td></tr>
+                </table>
+                <pre><span class="c">// No request body needed</span>
+<span class="k">PUT</span> <span class="s">/reservations/1/checkin</span></pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Guest checked in</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">404</span><span class="response-desc">Reservation not found</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"message"</span>: <span class="s">"Alice Johnson checked in to room 101"</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PUT /reservations/:id/checkout -->
+        <div class="endpoint" id="res-checkout">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge put">PUT</span>
+            <span class="endpoint-path">/reservations/<span class="path-param">{reservation_id}</span>/checkout</span>
+            <span class="endpoint-summary">Check a guest out → triggers Kafka chain</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">The most important endpoint in the system. Sets reservation to <code>CHECKED_OUT</code>, room to <code>DIRTY</code>, and fires a <code>DIRTY</code> Kafka event. This triggers the housekeeping workflow and updates analytics occupancy data.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Path Parameters</div>
+                <table class="params-table">
+                  <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">reservation_id</td><td class="param-type">integer</td><td class="param-required">required</td><td class="param-desc">ID of the reservation</td></tr>
+                </table>
+                <pre><span class="k">PUT</span> <span class="s">/reservations/1/checkout</span>
+<span class="c">// No request body needed</span></pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Guest checked out, room marked DIRTY</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">404</span><span class="response-desc">Reservation not found</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"message"</span>: <span class="s">"Alice Johnson checked out. Room 101 marked DIRTY."</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /reservations -->
+        <div class="endpoint" id="res-get-res">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/reservations</span>
+            <span class="endpoint-summary">List all reservations</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Returns all reservations in the system with their current statuses.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">No parameters</div>
+                <pre><span class="k">GET</span> <span class="s">/reservations</span></pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Array of all reservations</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"reservations"</span>: [
+    {
+      <span class="kv">"id"</span>: <span class="n">1</span>,
+      <span class="kv">"guest_name"</span>: <span class="s">"Alice Johnson"</span>,
+      <span class="kv">"room_id"</span>: <span class="n">1</span>,
+      <span class="kv">"status"</span>: <span class="s">"CHECKED_OUT"</span>
+    }
+  ]
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /health (reservation) -->
+        <div class="endpoint" id="res-health">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/health</span>
+            <span class="endpoint-summary">Health check</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="two-col">
+              <div><pre><span class="k">GET</span> <span class="s">/health</span></pre></div>
+              <div><pre><span class="c">// 200 OK</span>
+{ <span class="kv">"status"</span>: <span class="s">"reservation service is running"</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!-- HOUSEKEEPING SERVICE -->
+      <!-- ═══════════════════════════════════════════ -->
+      <div class="service-section">
+        <div class="service-header">
+          <div class="service-icon icon-coral">🧹</div>
+          <div class="service-meta">
+            <h2>Housekeeping Service</h2>
+            <div class="base-url">
+              base url: <span class="port-tag">localhost:5002</span>
+              &nbsp;·&nbsp; database: none (in-memory) &nbsp;·&nbsp; Kafka: Producer
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /health -->
+        <div class="endpoint" id="hk-health">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/health</span>
+            <span class="endpoint-summary">Health check</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="two-col">
+              <div><pre><span class="k">GET</span> <span class="s">/health</span></pre></div>
+              <div><pre><span class="c">// 200 OK</span>
+{ <span class="kv">"status"</span>: <span class="s">"housekeeping service is running"</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- POST /housekeeping/update -->
+        <div class="endpoint" id="hk-update">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/housekeeping/update</span>
+            <span class="endpoint-summary">Update a room's cleaning status</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Updates the in-memory room status and publishes a Kafka event to <code>room-status-events</code>. Analytics service will pick this up to update occupancy data.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Request Body</div>
+                <table class="params-table">
+                  <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">room_id</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Room identifier e.g. "101"</td></tr>
+                  <tr><td class="param-name">status</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">CLEANING | CLEAN | MAINTENANCE | DIRTY</td></tr>
+                  <tr><td class="param-name">staff_id</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Staff member ID, defaults to "unknown"</td></tr>
+                </table>
+                <pre>{
+  <span class="kv">"room_id"</span>:  <span class="s">"101"</span>,
+  <span class="kv">"status"</span>:   <span class="s">"CLEANING"</span>,
+  <span class="kv">"staff_id"</span>: <span class="s">"STAFF-42"</span>
+}</pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Status updated, Kafka event fired</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">400</span><span class="response-desc">Missing fields or invalid status value</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"message"</span>:    <span class="s">"Room status updated"</span>,
+  <span class="kv">"room_id"</span>:    <span class="s">"101"</span>,
+  <span class="kv">"new_status"</span>: <span class="s">"CLEANING"</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /housekeeping/queue -->
+        <div class="endpoint" id="hk-queue">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/housekeeping/queue</span>
+            <span class="endpoint-summary">Get all rooms needing cleaning</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Returns all rooms currently in <code>DIRTY</code> status from in-memory storage. This is the housekeeping work queue.</p>
+            <div class="two-col">
+              <div><pre><span class="k">GET</span> <span class="s">/housekeeping/queue</span></pre></div>
+              <div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">List of dirty rooms</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"queue"</span>: [
+    { <span class="kv">"room_id"</span>: <span class="s">"101"</span>, <span class="kv">"status"</span>: <span class="s">"DIRTY"</span> },
+    { <span class="kv">"room_id"</span>: <span class="s">"205"</span>, <span class="kv">"status"</span>: <span class="s">"DIRTY"</span> }
+  ],
+  <span class="kv">"count"</span>: <span class="n">2</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!-- ANALYTICS SERVICE -->
+      <!-- ═══════════════════════════════════════════ -->
+      <div class="service-section">
+        <div class="service-header">
+          <div class="service-icon icon-purple">📊</div>
+          <div class="service-meta">
+            <h2>Analytics Service</h2>
+            <div class="base-url">
+              base url: <span class="port-tag">localhost:5003</span>
+              &nbsp;·&nbsp; database: MongoDB &nbsp;·&nbsp; Kafka: Consumer
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /health -->
+        <div class="endpoint" id="an-health">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/health</span>
+            <span class="endpoint-summary">Health check</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="two-col">
+              <div><pre><span class="k">GET</span> <span class="s">/health</span></pre></div>
+              <div><pre><span class="c">// 200 OK</span>
+{ <span class="kv">"status"</span>: <span class="s">"analytics service is running"</span> }</pre></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /analytics/occupancy -->
+        <div class="endpoint" id="an-occupancy">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/analytics/occupancy</span>
+            <span class="endpoint-summary">Get real-time occupancy dashboard</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Reads all room events from MongoDB, finds the latest status per room, and computes live occupancy metrics. If <code>occupancy_pct > 90</code>, the <code>alert</code> flag is set to <code>true</code>.</p>
+            <div class="two-col">
+              <div><pre><span class="k">GET</span> <span class="s">/analytics/occupancy</span>
+<span class="c">// No parameters needed</span></pre></div>
+              <div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Occupancy stats object</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"occupancy_pct"</span>: <span class="n">75.0</span>,
+  <span class="kv">"occupied"</span>:     <span class="n">15</span>,
+  <span class="kv">"available"</span>:    <span class="n">4</span>,
+  <span class="kv">"dirty"</span>:        <span class="n">1</span>,
+  <span class="kv">"cleaning"</span>:     <span class="n">0</span>,
+  <span class="kv">"total"</span>:        <span class="n">20</span>,
+  <span class="kv">"alert"</span>:        <span class="v">false</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- POST /requests -->
+        <div class="endpoint" id="an-submit">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/requests</span>
+            <span class="endpoint-summary">Submit a guest service request</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Creates a new guest request (e.g. extra towels, room service) stored in MongoDB with status <code>PENDING</code>.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Request Body</div>
+                <table class="params-table">
+                  <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">room_id</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">Room the request is from</td></tr>
+                  <tr><td class="param-name">description</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">What the guest needs</td></tr>
+                  <tr><td class="param-name">guest_name</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Defaults to "Guest"</td></tr>
+                  <tr><td class="param-name">category</td><td class="param-type">string</td><td class="param-optional">optional</td><td class="param-desc">Defaults to "General"</td></tr>
+                </table>
+                <pre>{
+  <span class="kv">"room_id"</span>:     <span class="s">"101"</span>,
+  <span class="kv">"description"</span>: <span class="s">"Extra towels please"</span>,
+  <span class="kv">"guest_name"</span>:  <span class="s">"Alice Johnson"</span>,
+  <span class="kv">"category"</span>:    <span class="s">"Housekeeping"</span>
+}</pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">201</span><span class="response-desc">Request created with PENDING status</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">400</span><span class="response-desc">room_id or description missing</span></div>
+                </div>
+                <pre><span class="c">// 201 Created</span>
+{
+  <span class="kv">"message"</span>: <span class="s">"Request submitted"</span>,
+  <span class="kv">"request"</span>: {
+    <span class="kv">"_id"</span>:         <span class="s">"663ab12f..."</span>,
+    <span class="kv">"room_id"</span>:     <span class="s">"101"</span>,
+    <span class="kv">"guest_name"</span>:  <span class="s">"Alice Johnson"</span>,
+    <span class="kv">"category"</span>:    <span class="s">"Housekeeping"</span>,
+    <span class="kv">"description"</span>: <span class="s">"Extra towels please"</span>,
+    <span class="kv">"status"</span>:      <span class="s">"PENDING"</span>,
+    <span class="kv">"created_at"</span>:  <span class="s">"2025-04-18T10:00:00"</span>,
+    <span class="kv">"resolved_at"</span>: <span class="v">null</span>
+  }
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GET /requests/pending -->
+        <div class="endpoint" id="an-pending">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/requests/pending</span>
+            <span class="endpoint-summary">Get all unresolved guest requests</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Queries MongoDB for all requests with <code>status: PENDING</code>. Used by staff to see the current work queue.</p>
+            <div class="two-col">
+              <div><pre><span class="k">GET</span> <span class="s">/requests/pending</span></pre></div>
+              <div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">List of pending requests with count</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{
+  <span class="kv">"requests"</span>: [
+    {
+      <span class="kv">"_id"</span>:         <span class="s">"663ab12f..."</span>,
+      <span class="kv">"room_id"</span>:     <span class="s">"101"</span>,
+      <span class="kv">"guest_name"</span>:  <span class="s">"Alice Johnson"</span>,
+      <span class="kv">"category"</span>:    <span class="s">"Housekeeping"</span>,
+      <span class="kv">"description"</span>: <span class="s">"Extra towels please"</span>,
+      <span class="kv">"created_at"</span>:  <span class="s">"2025-04-18T10:00:00"</span>
+    }
+  ],
+  <span class="kv">"count"</span>: <span class="n">1</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PUT /requests/:id/resolve -->
+        <div class="endpoint" id="an-resolve">
+          <div class="endpoint-header" onclick="toggle(this)">
+            <span class="method-badge put">PUT</span>
+            <span class="endpoint-path">/requests/<span class="path-param">{request_id}</span>/resolve</span>
+            <span class="endpoint-summary">Mark a guest request as resolved</span>
+            <span class="chevron">▶</span>
+          </div>
+          <div class="endpoint-body">
+            <p class="desc-text">Sets request status to <code>RESOLVED</code> and stamps <code>resolved_at</code> with the current UTC time. The <code>request_id</code> is the MongoDB ObjectId string.</p>
+            <div class="two-col">
+              <div>
+                <div class="section-label">Path Parameters</div>
+                <table class="params-table">
+                  <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+                  <tr><td class="param-name">request_id</td><td class="param-type">string</td><td class="param-required">required</td><td class="param-desc">MongoDB ObjectId of the request</td></tr>
+                </table>
+                <pre><span class="k">PUT</span> <span class="s">/requests/663ab12f4d7e8a12b9f0c1d2/resolve</span>
+<span class="c">// No request body needed</span></pre>
+              </div>
+              <div>
+                <div class="section-label">Responses</div>
+                <div class="responses">
+                  <div class="response-row"><span class="status-code sc-2xx">200</span><span class="response-desc">Request resolved</span></div>
+                  <div class="response-row"><span class="status-code sc-4xx">404</span><span class="response-desc">Request ID not found</span></div>
+                  <div class="response-row"><span class="status-code sc-5xx">500</span><span class="response-desc">Invalid ObjectId format</span></div>
+                </div>
+                <pre><span class="c">// 200 OK</span>
+{ <span class="kv">"message"</span>: <span class="s">"Request resolved"</span> }</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!-- KAFKA EVENTS -->
+      <!-- ═══════════════════════════════════════════ -->
+      <div class="service-section" id="kafka">
+        <div class="service-header">
+          <div class="service-icon" style="background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.2); font-size:20px;">⚡</div>
+          <div class="service-meta">
+            <h2>Kafka Event Reference</h2>
+            <div class="base-url">broker: <span class="port-tag">kafka:9092</span> &nbsp;·&nbsp; topic: <span class="port-tag">room-status-events</span></div>
+          </div>
+        </div>
+
+        <div class="kafka-card">
+          <h3>room-status-events</h3>
+          <p>Both the Reservation and Housekeeping services publish to this topic. The Analytics service consumes it in a background thread and stores each event in MongoDB.</p>
+          <div class="flow-arrow">
+            <span class="flow-node producer">reservation-service</span>
+            <span class="flow-arrow-line">→</span>
+            <span class="flow-node topic">room-status-events</span>
+            <span class="flow-arrow-line">→</span>
+            <span class="flow-node consumer">analytics-service</span>
+          </div>
+          <div class="flow-arrow" style="margin-top:8px;">
+            <span class="flow-node producer">housekeeping-service</span>
+            <span class="flow-arrow-line">→</span>
+            <span class="flow-node topic">room-status-events</span>
+            <span class="flow-arrow-line">→</span>
+            <span class="flow-node consumer">analytics-service</span>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="section-label">Event from Reservation Service</div>
+            <pre>{
+  <span class="kv">"room_id"</span>:     <span class="s">"1"</span>,
+  <span class="kv">"room_number"</span>: <span class="s">"101"</span>,
+  <span class="kv">"status"</span>:      <span class="s">"OCCUPIED"</span>,  <span class="c">// or RESERVED, DIRTY</span>
+  <span class="kv">"guest_name"</span>:  <span class="s">"Alice Johnson"</span>,
+  <span class="kv">"timestamp"</span>:   <span class="s">"2025-04-18T10:00:00"</span>,
+  <span class="kv">"source"</span>:      <span class="s">"reservation-service"</span>
+}</pre>
+          </div>
+          <div>
+            <div class="section-label">Event from Housekeeping Service</div>
+            <pre>{
+  <span class="kv">"room_id"</span>:  <span class="s">"101"</span>,
+  <span class="kv">"status"</span>:   <span class="s">"CLEANING"</span>,  <span class="c">// or CLEAN, DIRTY, MAINTENANCE</span>
+  <span class="kv">"staff_id"</span>: <span class="s">"STAFF-42"</span>,
+  <span class="kv">"source"</span>:   <span class="s">"housekeeping"</span>
+}
+<span class="c">// Note: analytics adds "received_at" on insert</span></pre>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:24px;">All possible status values</div>
+        <table class="params-table" style="margin-top:10px;">
+          <tr><th>Status</th><th>Set by</th><th>Meaning</th></tr>
+          <tr><td class="param-name">AVAILABLE</td><td class="param-type">reservation-service</td><td class="param-desc">Room is ready and can be booked</td></tr>
+          <tr><td class="param-name">RESERVED</td><td class="param-type">reservation-service</td><td class="param-desc">Room is booked, guest not yet arrived</td></tr>
+          <tr><td class="param-name">OCCUPIED</td><td class="param-type">reservation-service</td><td class="param-desc">Guest is currently in the room</td></tr>
+          <tr><td class="param-name">DIRTY</td><td class="param-type">reservation-service / housekeeping</td><td class="param-desc">Room needs cleaning</td></tr>
+          <tr><td class="param-name">CLEANING</td><td class="param-type">housekeeping-service</td><td class="param-desc">Staff is currently cleaning</td></tr>
+          <tr><td class="param-name">CLEAN</td><td class="param-type">housekeeping-service</td><td class="param-desc">Cleaning complete (not yet AVAILABLE)</td></tr>
+          <tr><td class="param-name">MAINTENANCE</td><td class="param-type">housekeeping-service</td><td class="param-desc">Room under maintenance, not bookable</td></tr>
+        </table>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+  function toggle(header) {
+    const card = header.parentElement;
+    card.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
