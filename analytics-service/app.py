@@ -6,6 +6,7 @@ import json
 import os
 import threading
 import logging
+import requests as http_requests
 from datetime import datetime
 
 app = Flask(__name__)
@@ -20,6 +21,8 @@ def after_request(response):
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+RESERVATION_SERVICE_URL = os.environ.get('RESERVATION_SERVICE_URL', 'http://reservation-service:5001')
 
 # MongoDB Setup
 try:
@@ -54,24 +57,48 @@ def start_kafka_consumer():
 consumer_thread = threading.Thread(target=start_kafka_consumer, daemon=True)
 consumer_thread.start()
 
+def build_room_status():
+    """
+    Return {room_number: status} merged from two sources:
+      1. Reservation service REST API — seeds every known room so rooms that
+         have never fired a Kafka event are still counted.
+      2. MongoDB Kafka events — the last event per room overrides the REST status
+         because it reflects the most recent state transition.
+    """
+    merged = {}
+
+    # Seed from reservation service so rooms with no events are included.
+    try:
+        resp = http_requests.get(f"{RESERVATION_SERVICE_URL}/rooms", timeout=3)
+        if resp.ok:
+            for room in resp.json().get('rooms', []):
+                room_number = str(room.get('room_number', ''))
+                if room_number:
+                    merged[room_number] = room.get('status', 'AVAILABLE')
+    except Exception as e:
+        logger.warning(f"Could not reach reservation service: {e}")
+
+    # Overlay Kafka event statuses — sort by received_at so the chronologically
+    # latest event per room wins, not whichever was inserted last into MongoDB.
+    for event in room_events_collection.find({}, {'_id': 0}).sort('received_at', 1):
+        room_id = event.get('room_id')
+        if room_id:
+            merged[str(room_id)] = event.get('status', 'UNKNOWN')
+
+    return merged
+
 @app.route('/health')
 def health():
     return jsonify({"status": "analytics service is running"}), 200
 
 @app.route('/analytics/occupancy')
 def get_occupancy():
-    all_events = list(room_events_collection.find({}, {'_id': 0}))
-    latest_room_status = {}
-    for event in all_events:
-        room_id = event.get('room_id')
-        if room_id:
-            latest_room_status[room_id] = event.get('status', 'UNKNOWN')
-
-    total = len(latest_room_status)
-    occupied = sum(1 for s in latest_room_status.values() if s == 'OCCUPIED')
-    available = sum(1 for s in latest_room_status.values() if s == 'AVAILABLE')
-    dirty = sum(1 for s in latest_room_status.values() if s == 'DIRTY')
-    cleaning = sum(1 for s in latest_room_status.values() if s == 'CLEANING')
+    room_status = build_room_status()
+    total     = len(room_status)
+    occupied  = sum(1 for s in room_status.values() if s == 'OCCUPIED')
+    available = sum(1 for s in room_status.values() if s == 'AVAILABLE')
+    dirty     = sum(1 for s in room_status.values() if s == 'DIRTY')
+    cleaning  = sum(1 for s in room_status.values() if s == 'CLEANING')
     occupancy_pct = round((occupied / total * 100), 1) if total > 0 else 0
 
     return jsonify({
@@ -169,18 +196,12 @@ import time
 def stream_occupancy():
     def generate():
         while True:
-            all_events = list(room_events_collection.find({}, {'_id': 0}))
-            latest_room_status = {}
-            for event in all_events:
-                room_id = event.get('room_id')
-                if room_id:
-                    latest_room_status[room_id] = event.get('status', 'UNKNOWN')
-
-            total = len(latest_room_status)
-            occupied = sum(1 for s in latest_room_status.values() if s == 'OCCUPIED')
-            available = sum(1 for s in latest_room_status.values() if s == 'AVAILABLE')
-            dirty = sum(1 for s in latest_room_status.values() if s == 'DIRTY')
-            cleaning = sum(1 for s in latest_room_status.values() if s == 'CLEANING')
+            room_status = build_room_status()
+            total     = len(room_status)
+            occupied  = sum(1 for s in room_status.values() if s == 'OCCUPIED')
+            available = sum(1 for s in room_status.values() if s == 'AVAILABLE')
+            dirty     = sum(1 for s in room_status.values() if s == 'DIRTY')
+            cleaning  = sum(1 for s in room_status.values() if s == 'CLEANING')
             occupancy_pct = round((occupied / total * 100), 1) if total > 0 else 0
 
             data = {
@@ -207,17 +228,11 @@ def stream_occupancy():
 def stream_rooms():
     def generate():
         while True:
-            all_events = list(room_events_collection.find({}, {'_id': 0}))
-            latest_room_status = {}
-            for event in all_events:
-                room_id = event.get('room_id')
-                if room_id:
-                    latest_room_status[room_id] = {
-                        "room_id": room_id,
-                        "status": event.get('status'),
-                        "room_number": event.get('room_number', room_id)
-                    }
-            rooms = list(latest_room_status.values())
+            room_status = build_room_status()
+            rooms = [
+                {"room_id": rn, "room_number": rn, "status": status}
+                for rn, status in room_status.items()
+            ]
             yield f"data: {json.dumps(rooms)}\n\n"
             time.sleep(3)
 

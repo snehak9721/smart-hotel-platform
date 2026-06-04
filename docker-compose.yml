@@ -94,6 +94,21 @@ services:
       MONGO_URL: mongodb://mongodb:27017/
     restart: on-failure
 
+  chat-service:
+    build: ./smart-hotel-mcp
+    ports:
+      - "5004:5004"
+    depends_on:
+      - reservation-service
+      - housekeeping-service
+      - analytics-service
+    environment:
+      RESERVATION_SERVICE_URL: http://reservation-service:5001
+      HOUSEKEEPING_SERVICE_URL: http://housekeeping-service:5002
+      ANALYTICS_SERVICE_URL: http://analytics-service:5003
+      GROQ_API_KEY: ${GROQ_API_KEY}
+    restart: on-failure
+
   nginx:
     image: nginx:alpine
     ports:
@@ -104,3 +119,4 @@ services:
       - reservation-service
       - housekeeping-service
       - analytics-service
+      - chat-service

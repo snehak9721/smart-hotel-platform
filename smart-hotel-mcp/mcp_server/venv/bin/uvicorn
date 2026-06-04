@@ -1,0 +1,6 @@
+#!/Users/aparajithenvenkatasubramanian/Documents/SM_SJSU/Spring2026/272_ESP/Project/git_repo/smart-hotel-mcp/mcp_server/venv/bin/python3.11
+import sys
+from uvicorn.main import main
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(main())

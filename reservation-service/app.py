@@ -71,11 +71,14 @@ class Reservation(db.Model):
     status = db.Column(db.String(20), default='CONFIRMED')  # CONFIRMED, CHECKED_IN, CHECKED_OUT
     created_at = db.Column(db.String(30), default=lambda: datetime.utcnow().isoformat())
 
+    room = db.relationship('Room', lazy='joined')
+
     def to_dict(self):
         return {
             "id": self.id,
             "guest_name": self.guest_name,
             "room_id": self.room_id,
+            "room_number": self.room.room_number if self.room else None,
             "check_in": self.check_in,
             "check_out": self.check_out,
             "status": self.status,
